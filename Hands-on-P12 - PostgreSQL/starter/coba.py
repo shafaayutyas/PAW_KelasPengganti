@@ -1,6 +1,5 @@
 from sqlalchemy import select
-from sqlalchemy.orm import Session
-from app.database import engine
+from app.database import Session, engine
 from app.models import Matkul
 
 with Session(engine) as db:
