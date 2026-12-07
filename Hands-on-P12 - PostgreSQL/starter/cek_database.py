@@ -2,8 +2,12 @@ from app.database import engine
 from sqlalchemy import text
 
 with engine.connect() as conn:
-    hasil = conn.execute(
-        text("SELECT to_regclass('public.alembic_version')")
-    ).scalar()
+    hasil = conn.execute(text("""
+        SELECT column_name, data_type, is_nullable
+        FROM information_schema.columns
+        WHERE table_name = 'matkul'
+        ORDER BY ordinal_position;
+    """))
 
-    print("Tabel alembic_version:", hasil)
+    for row in hasil:
+        print(row)
