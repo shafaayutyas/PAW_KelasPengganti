@@ -3,7 +3,7 @@
 -- NIM: 124140168
 -- ==========================================
 
--- NOMOR 2: Menambahkan data mahasiswa dan krs 
+-- Menambahkan data mahasiswa dan krs 
 
 INSERT INTO mahasiswa (nim, nama)
 VALUES ('124140168', 'SHAFA AYUTYAS DEWI');
