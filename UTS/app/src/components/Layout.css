@@ -1,0 +1,167 @@
+.kerangka {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.4rem 7%;
+    background-color: rgba(1, 1, 1, 0.8);
+    border-bottom: 1px solid #29372b;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 9999;
+}
+
+.navbar .navbar-nav {
+    align-items: center;
+    display: flex;
+    flex-wrap: nowrap;
+    white-space: 0;
+}
+
+.navbar .navbar-logo {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: #fff;
+}
+
+.navbar .navbar-logo span {
+    color: var(--primary);
+}
+
+.navbar .nav-link {
+    color: #fff;
+    display: inline-block;
+    font-size: 1.3rem;
+    margin: 0 1rem;
+}
+
+.navbar .nav-link:hover {
+    color: var(--primary);
+}
+
+.navbar .nav-link::after {
+    content: '';
+    display: block;
+    padding-bottom: 0.5rem;
+    border-bottom: 0.1rem solid var(--primary);
+    transform: scaleX(0);
+    transition: 0.2s linear;
+}
+
+.navbar .nav-link:hover::after {
+    transform: scaleX(0.5);
+}
+
+footer {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: var(--bg);
+    margin-top: 150px;
+}
+
+.footer-text {
+    padding: 15px;
+    color: #1e342c;
+    margin-top: 30px;
+    font-size: small;
+}
+
+.daftar-kartu {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+}
+
+.kartu {
+    padding: 1rem;
+    border-radius: 8px;
+    background-color: #63a98f;
+    text-align: center;
+}
+
+.kartu h3 a {
+    margin: 0 0 0.25rem;
+    font-size: 1.05rem;
+    color: var(--bg);
+    text-decoration: none;
+}
+
+.kartu h3:hover {
+    color: var(--bg);
+}
+
+.kartu h3::after {
+    content: '';
+    display: block;
+    padding-bottom: 0.2rem;
+    border-bottom: 0.3rem solid var(--bg);
+    transform: scaleX(0);
+    transition: 0.2s linear;
+}
+
+.kartu h3:hover::after {
+    transform: scaleX(0.5);
+}
+
+.kartu p {
+    margin: 0;
+    color: #fff;
+    font-weight: 500;
+}
+
+.alat-koleksi {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.alat-koleksi input, .alat-koleksi select {
+    padding: 0.5rem 0.75rem;
+    border: 1px solid #c4c4c4;
+    border-radius: 6px;
+    font: inherit;
+}
+
+.aksi {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+/* Laptop */
+@media (max-width: 1366px) {
+    html {
+        font-size: 75%;
+    }
+}
+
+/* Tablet */
+@media (max-width: 768px) {
+    html {
+        font-size: 60.5%;
+    }
+    .navbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1.4rem 7%; 
+        position: absolute;
+    }
+}
+
+/* Mobile Phone */
+@media (max-width: 450px) {
+    html {
+        font-size: 55%;
+    }
+}
