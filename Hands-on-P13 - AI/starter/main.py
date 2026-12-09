@@ -1,4 +1,4 @@
-
+import asyncio
 import os
 import json
 from typing import Literal
@@ -49,6 +49,8 @@ class Ringkasan(BaseModel):
 async def ringkas(data: TeksIn):
 
     if MODE == "tiruan":
+        await asyncio.sleep(10)
+        
         return Ringkasan(
             poin=[
                 "Pengumuman berisi informasi penting.",
