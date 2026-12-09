@@ -1,5 +1,5 @@
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 
 # Schema untuk respons kategori
@@ -39,3 +39,14 @@ class ItemResponse(BaseModel):
     kebutuhan_cahaya: str | None = None
 
     model_config = ConfigDict(from_attributes=True)
+
+class RekomendasiPerawatanIn(BaseModel):
+    nama: str = Field(min_length=1, max_length=150)
+    nama_latin: str | None = None
+    kategori: str = Field(min_length=1, max_length=100)
+    frekuensi_siram: str | None = None
+    kebutuhan_cahaya: str | None = None
+
+
+class RekomendasiPerawatanResponse(BaseModel):
+    rekomendasi: str = Field(min_length=30, max_length=5000)

@@ -1,8 +1,13 @@
+import os
+import httpx
+from dotenv import load_dotenv
 from fastapi import FastAPI, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from fastapi.middleware.cors import CORSMiddleware
 from app.database import get_db
 from app import models, schemas
+
+load_dotenv()
 
 app = FastAPI(
     title="API Koleksi Tanaman Hias",
@@ -122,3 +127,133 @@ def delete_item(item_id: int, db: Session = Depends(get_db)):
     return {
         "message": "Item berhasil dihapus"
     }
+
+
+@app.post(
+    "/rekomendasi-perawatan",
+    response_model=schemas.RekomendasiPerawatanResponse
+)
+async def rekomendasi_perawatan(
+    data: schemas.RekomendasiPerawatanIn
+):
+    mode = os.getenv("AI_MODE", "mock").lower()
+
+    # Mode simulasi untuk pengujian tanpa API key
+    if mode == "mock":
+        rekomendasi = f"""
+Panduan Perawatan {data.nama}
+
+1. Penempatan:
+Letakkan tanaman di tempat yang sesuai dengan karakteristik
+dan kebutuhan lingkungannya. Pastikan sirkulasi udara baik.
+
+2. Pencahayaan:
+Sesuaikan paparan cahaya dengan kebutuhan tanaman,
+yaitu {data.kebutuhan_cahaya or 'kebutuhan cahaya yang sesuai'}.
+
+3. Penyiraman:
+Perhatikan kondisi media tanam sebelum menyiram.
+Informasi frekuensi penyiraman yang tercatat:
+{data.frekuensi_siram or 'Belum tersedia'}.
+
+4. Pemupukan:
+Gunakan pupuk sesuai kebutuhan dan petunjuk dosis produk.
+Hindari pemupukan berlebihan.
+
+5. Perawatan tambahan:
+Periksa kondisi daun dan batang secara berkala.
+Bersihkan daun dari debu serta periksa tanda-tanda hama
+atau penyakit.
+"""
+        return {"rekomendasi": rekomendasi.strip()}
+
+    # Mode Gemini API
+    api_key = os.getenv("GEMINI_API_KEY")
+    model = os.getenv("AI_MODEL", "gemini-2.5-flash-lite")
+
+    if not api_key:
+        raise HTTPException(
+            status_code=503,
+            detail="GEMINI_API_KEY belum dikonfigurasi."
+        )
+
+    sistem = """
+Kamu adalah asisten ahli perawatan tanaman hias.
+
+Buat panduan perawatan berdasarkan informasi tanaman yang diberikan.
+Bahas secara terperinci:
+1. Penempatan indoor atau outdoor.
+2. Kebutuhan pencahayaan.
+3. Penyiraman.
+4. Pemupukan.
+5. Kelembapan dan sirkulasi udara.
+6. Pemangkasan.
+7. Pengendalian hama dan penyakit.
+
+Berikan saran yang spesifik sesuai karakteristik tanaman.
+Jangan mengarang informasi yang tidak diketahui.
+Jika informasi kurang, berikan saran umum dan jelaskan bahwa
+perawatan perlu disesuaikan dengan kondisi tanaman.
+
+Kembalikan hasil dalam JSON valid dengan format:
+{"rekomendasi": "isi panduan perawatan tanaman"}
+"""
+
+    informasi = f"""
+Nama tanaman: {data.nama}
+Nama latin: {data.nama_latin or 'Tidak tersedia'}
+Kategori: {data.kategori}
+Frekuensi penyiraman: {data.frekuensi_siram or 'Tidak tersedia'}
+Kebutuhan cahaya: {data.kebutuhan_cahaya or 'Tidak tersedia'}
+"""
+
+    try:
+        async with httpx.AsyncClient(timeout=60.0) as client:
+            response = await client.post(
+                f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+                headers={
+                    "x-goog-api-key": api_key,
+                    "Content-Type": "application/json",
+                },
+                json={
+                    "contents": [
+                        {
+                            "parts": [
+                                {
+                                    "text": sistem + "\n\n" + informasi
+                                }
+                            ]
+                        }
+                    ],
+                    "generationConfig": {
+                        "responseMimeType": "application/json",
+                        "temperature": 0.4,
+                    },
+                },
+            )
+
+            response.raise_for_status()
+
+            hasil_api = response.json()
+            isi = hasil_api["candidates"][0]["content"]["parts"][0]["text"]
+
+            hasil = schemas.RekomendasiPerawatanResponse.model_validate_json(
+                isi
+            )
+
+            return hasil
+
+    except httpx.HTTPStatusError as e:
+        print("Gemini HTTP status:", e.response.status_code)
+        print("Gemini response:", e.response.text)
+
+        raise HTTPException(
+            status_code=502,
+            detail="Layanan Gemini menolak atau gagal memproses permintaan."
+        )
+
+    except (httpx.HTTPError, KeyError, IndexError, TypeError, ValueError):
+        raise HTTPException(
+            status_code=502,
+            detail="Gagal memperoleh rekomendasi dari Gemini AI."
+        )
